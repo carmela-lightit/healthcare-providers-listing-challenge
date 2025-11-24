@@ -1,29 +1,37 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "/vite.svg";
-import "./App.css";
+import { useProviders } from "@/hooks";
 
-export function App() {
-  const [count, setCount] = useState(0);
+export const App = () => {
+  const { providers, isLoading, isError, page, totalPages, nextPage, prevPage, refetch } = useProviders();
+
+  if (isLoading) return <p>Loading providers...</p>;
+  if (isError)
+    return (
+      <p>
+        Error fetching providers.
+        <button onClick={refetch}>Retry</button>
+      </p>
+    );
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>count is {count}</button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">Click on the Vite and React logos to learn more</p>
-    </>
+    <div>
+      <h1>Providers</h1>
+      <p>
+        Page {page} of {totalPages}
+      </p>
+      <button onClick={prevPage} disabled={page === 1}>
+        Previous
+      </button>
+      <button onClick={nextPage} disabled={page === totalPages}>
+        Next
+      </button>
+
+      <ul>
+        {providers.map((p) => (
+          <li key={p.id}>
+            {p.name} — {p.specialty.name} — {p.clinics.map((c) => c.name).join(", ")}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
-}
+};
